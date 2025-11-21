@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administrador - BookingMap Chile</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>BookingMap Chile - Admin</span>
+            </div>
+            <nav class="nav">
+                <span id="adminName" class="user-name"></span>
+                <button id="backToMapBtn" class="btn btn-outline">Volver al Mapa</button>
+                <button id="logoutBtn" class="btn btn-secondary">Cerrar Sesión</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <section class="dashboard-section">
+            <div class="container">
+                <div class="dashboard-header">
+                    <h2><i class="fas fa-cog"></i> Panel de Administración</h2>
+                </div>
+                <div class="admin-controls">
+                    <button id="addBusinessBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Negocio
+                    </button>
+                    <button id="manageBusinessBtn" class="btn btn-secondary">
+                        <i class="fas fa-cog"></i> Gestionar Negocios
+                    </button>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-chart-bar"></i> Estadísticas</h3>
+                        <div id="adminStats">
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <h3><i class="fas fa-calendar-alt"></i> Reservas Recientes</h3>
+                        <div id="recentBookings">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Business Modal -->
+    <div id="addBusinessModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2>Agregar Nuevo Negocio</h2>
+                <span class="close">&times;</span>
+            </div>
+            <form id="addBusinessForm" class="form">
+                <!-- Agregado selector de tipo de negocio PYME/Empresa -->
+                <div class="form-group">
+                    <label for="businessType">Tipo de Negocio</label>
+                    <select id="businessType" required>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="pyme">PYME (con horarios y reservas)</option>
+                        <option value="empresa">Empresa (solo información)</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="businessName">Nombre del Negocio</label>
+                        <input type="text" id="businessName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="businessCategory">Categoría</label>
+                        <select id="businessCategory" required>
+                            <option value="">Seleccionar categoría</option>
+                            <option value="beauty">Belleza</option>
+                            <option value="automotive">Automotriz</option>
+                            <option value="health">Salud</option>
+                            <option value="shopping">Compras</option>
+                            <option value="food">Comida</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="businessPhone">Teléfono</label>
+                        <input type="tel" id="businessPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="businessAddress">Dirección</label>
+                        <input type="text" id="businessAddress" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Ubicación en el Mapa</label>
+                    <div id="addBusinessMap" style="height: 300px; border-radius: 8px; margin-bottom: 1rem;"></div>
+                </div>
+
+                <!-- Sección de horarios para PYMEs -->
+                <div id="pymeScheduleSection" style="display: none;">
+                    <h3 style="margin-top: 1.5rem; margin-bottom: 1rem; color: #1e3a8a;">
+                        <i class="fas fa-calendar-alt"></i> Horarios de Atención
+                    </h3>
+                    <div class="schedule-container">
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Lunes" checked>
+                                    <strong>Lunes</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Lunes" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Lunes" data-type="close" value="18:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Martes" checked>
+                                    <strong>Martes</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Martes" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Martes" data-type="close" value="18:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Miércoles" checked>
+                                    <strong>Miércoles</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Miércoles" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Miércoles" data-type="close" value="18:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Jueves" checked>
+                                    <strong>Jueves</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Jueves" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Jueves" data-type="close" value="18:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Viernes" checked>
+                                    <strong>Viernes</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Viernes" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Viernes" data-type="close" value="18:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Sábado">
+                                    <strong>Sábado</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Sábado" data-type="open" value="09:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Sábado" data-type="close" value="14:00">
+                            </div>
+                        </div>
+                        <div class="schedule-day">
+                            <div class="day-header">
+                                <label>
+                                    <input type="checkbox" class="day-checkbox" data-day="Domingo">
+                                    <strong>Domingo</strong>
+                                </label>
+                            </div>
+                            <div class="day-times">
+                                <input type="time" class="time-input" data-day="Domingo" data-type="open" value="10:00">
+                                <span>a</span>
+                                <input type="time" class="time-input" data-day="Domingo" data-type="close" value="14:00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1.5rem;">
+                        <label for="bookingInterval">Intervalo entre citas (minutos)</label>
+                        <select id="bookingInterval">
+                            <option value="15">15 minutos</option>
+                            <option value="30" selected>30 minutos</option>
+                            <option value="45">45 minutos</option>
+                            <option value="60">1 hora</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="servicesGroup">
+                        <label for="businessServices">Servicios (separados por coma)</label>
+                        <textarea id="businessServices" rows="3" placeholder="Ej: Corte de cabello, Barba, Peinado"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sección para empresas (solo ubicación) -->
+                <div id="empresaSection" style="display: none;">
+                    <div class="info-box">
+                        <i class="fas fa-info-circle"></i>
+                        <p>Las empresas solo mostrarán su ubicación en el mapa, sin opción de reservas.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Agregar Negocio</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Manage Business Modal -->
+    <div id="manageBusinessModal" class="modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2>Gestionar Negocios</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="businessManagementList">
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingSpinner" class="loading-spinner">
+        <div class="spinner"></div>
+        <p>Cargando...</p>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>
